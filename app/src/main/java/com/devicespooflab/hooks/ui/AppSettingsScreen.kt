@@ -89,6 +89,7 @@ fun AppSettingsScreen(appState: SpoofAppState, scaffoldPadding: PaddingValues) {
     val languageOptions = listOf(
         SettingOption(AppSettingsStore.LANGUAGE_DEFAULT, R.string.language_default),
         SettingOption(AppSettingsStore.LANGUAGE_ENGLISH, R.string.language_english),
+        SettingOption(AppSettingsStore.LANGUAGE_RUSSIAN, R.string.language_russian),
         SettingOption(AppSettingsStore.LANGUAGE_KOREAN, R.string.language_korean),
         SettingOption(AppSettingsStore.LANGUAGE_JAPANESE, R.string.language_japanese),
         SettingOption(AppSettingsStore.LANGUAGE_CHINESE_SIMPLIFIED, R.string.language_chinese),

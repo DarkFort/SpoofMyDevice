@@ -115,6 +115,7 @@
     <string name="settings_language_title">Language</string>
     <string name="language_default">Default</string>
     <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
     <string name="language_korean">한국어</string>
     <string name="language_japanese">日本語</string>
     <string name="language_chinese">简体中文</string>
@@ -179,6 +180,15 @@
     <string name="settings_field_gsf_id">GSF ID</string>
     <string name="settings_field_media_drm_id">MediaDrm ID (hex)</string>
     <string name="settings_field_app_set_id">App Set ID</string>
+    <string name="settings_field_wifi_mac">Wi-Fi MAC</string>
+    <string name="settings_field_wifi_ssid">Wi-Fi SSID</string>
+    <string name="settings_field_wifi_bssid">Wi-Fi BSSID</string>
+    <string name="settings_field_bt_mac">Bluetooth MAC</string>
+    <string name="settings_field_bt_name">Bluetooth name</string>
+    <string name="settings_field_gl_vendor">GPU Vendor (OpenGL)</string>
+    <string name="settings_field_gl_renderer">GPU Renderer (OpenGL)</string>
+    <string name="settings_field_cpu_cores">CPU cores</string>
+    <string name="settings_field_ram_gb">RAM (GB)</string>
     <string name="settings_custom_summary">Custom editing based on %1$s - %2$s</string>
     <string name="settings_preset_summary">%1$s - %2$s</string>
     <string name="settings_app_info_title">App Info</string>

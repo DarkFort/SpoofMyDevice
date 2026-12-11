@@ -18,6 +18,9 @@ public class SettingsHooks {
 
     private static final String ANDROID_ID = "android_id";
     private static final String GSF_ID = "gsf_id";
+    private static final String BLUETOOTH_ADDRESS = "bluetooth_address";
+    private static final String BLUETOOTH_NAME = "bluetooth_name";
+    private static final String DEVICE_NAME = "device_name";
 
     public static void hook(XC_LoadPackage.LoadPackageParam lpparam) {
         Class<?> settingsSecure = XposedHelpers.findClassIfExists(
@@ -54,6 +57,22 @@ public class SettingsHooks {
                                 if (spoofedValue != null) {
                                     param.setResult(spoofedValue);
                                 }
+                                return;
+                            }
+
+                            if (BLUETOOTH_ADDRESS.equals(name)) {
+                                String spoofedValue = ConfigManager.getBluetoothMac();
+                                if (spoofedValue != null) {
+                                    param.setResult(spoofedValue);
+                                }
+                                return;
+                            }
+
+                            if (BLUETOOTH_NAME.equals(name) || DEVICE_NAME.equals(name)) {
+                                String spoofedValue = ConfigManager.getBluetoothName();
+                                if (spoofedValue != null) {
+                                    param.setResult(spoofedValue);
+                                }
                             }
                         }
                     });
@@ -82,6 +101,22 @@ public class SettingsHooks {
 
                             if (name.contains("gsf") || GSF_ID.equals(name)) {
                                 String spoofedValue = ConfigManager.getGSFId();
+                                if (spoofedValue != null) {
+                                    param.setResult(spoofedValue);
+                                }
+                                return;
+                            }
+
+                            if (BLUETOOTH_ADDRESS.equals(name)) {
+                                String spoofedValue = ConfigManager.getBluetoothMac();
+                                if (spoofedValue != null) {
+                                    param.setResult(spoofedValue);
+                                }
+                                return;
+                            }
+
+                            if (BLUETOOTH_NAME.equals(name) || DEVICE_NAME.equals(name)) {
+                                String spoofedValue = ConfigManager.getBluetoothName();
                                 if (spoofedValue != null) {
                                     param.setResult(spoofedValue);
                                 }

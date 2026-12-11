@@ -42,6 +42,15 @@ public class ConfigManager {
     public static final String KEY_SPOOF_GSF_ID = "device.gsf_id";
     public static final String KEY_SPOOF_MEDIA_DRM_ID = "device.media_drm_id";
     public static final String KEY_SPOOF_APP_SET_ID = "device.app_set_id";
+    public static final String KEY_SPOOF_WIFI_MAC = "device.wifi_mac";
+    public static final String KEY_SPOOF_WIFI_SSID = "device.wifi_ssid";
+    public static final String KEY_SPOOF_WIFI_BSSID = "device.wifi_bssid";
+    public static final String KEY_SPOOF_BT_MAC = "device.bt_mac";
+    public static final String KEY_SPOOF_BT_NAME = "device.bt_name";
+    public static final String KEY_SPOOF_GL_VENDOR = "device.gl_vendor";
+    public static final String KEY_SPOOF_GL_RENDERER = "device.gl_renderer";
+    public static final String KEY_SPOOF_CPU_CORES = "device.cpu_cores";
+    public static final String KEY_SPOOF_RAM_GB = "device.ram_gb";
     public static final String KEY_SAFE_MODE_PACKAGES = "safe_mode.packages";
     public static final String KEY_SPOOF_TOGGLE_PREFIX = "spoof.enabled.";
 
@@ -78,6 +87,15 @@ public class ConfigManager {
     public static final String FIELD_GSF_ID = "gsf_id";
     public static final String FIELD_MEDIA_DRM_ID = "media_drm_id";
     public static final String FIELD_APP_SET_ID = "app_set_id";
+    public static final String FIELD_WIFI_MAC = "wifi_mac";
+    public static final String FIELD_WIFI_SSID = "wifi_ssid";
+    public static final String FIELD_WIFI_BSSID = "wifi_bssid";
+    public static final String FIELD_BT_MAC = "bt_mac";
+    public static final String FIELD_BT_NAME = "bt_name";
+    public static final String FIELD_GL_VENDOR = "gl_vendor";
+    public static final String FIELD_GL_RENDERER = "gl_renderer";
+    public static final String FIELD_CPU_CORES = "cpu_cores";
+    public static final String FIELD_RAM_GB = "ram_gb";
 
     private static final long RETRY_INTERVAL_MS = 1500L;
 
@@ -841,6 +859,71 @@ public class ConfigManager {
             return null;
         }
         return getOptionalConfigValue(KEY_SPOOF_APP_SET_ID);
+    }
+
+    public static String getWifiMac() {
+        if (!isSpoofEnabled(FIELD_WIFI_MAC)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_WIFI_MAC);
+    }
+
+    public static String getWifiSsid() {
+        if (!isSpoofEnabled(FIELD_WIFI_SSID)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_WIFI_SSID);
+    }
+
+    public static String getWifiBssid() {
+        if (!isSpoofEnabled(FIELD_WIFI_BSSID)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_WIFI_BSSID);
+    }
+
+    public static String getBluetoothMac() {
+        if (!isSpoofEnabled(FIELD_BT_MAC)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_BT_MAC);
+    }
+
+    public static String getBluetoothName() {
+        if (!isSpoofEnabled(FIELD_BT_NAME)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_BT_NAME);
+    }
+
+    public static String getGlVendor() {
+        if (!isSpoofEnabled(FIELD_GL_VENDOR)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_GL_VENDOR);
+    }
+
+    public static String getGlRenderer() {
+        if (!isSpoofEnabled(FIELD_GL_RENDERER)) {
+            return null;
+        }
+        return getOptionalConfigValue(KEY_SPOOF_GL_RENDERER);
+    }
+
+    public static int getCpuCores(int fallback) {
+        if (!isSpoofEnabled(FIELD_CPU_CORES)) {
+            return fallback;
+        }
+        int parsed = parseInt(getOptionalConfigValue(KEY_SPOOF_CPU_CORES), fallback);
+        return parsed > 0 ? parsed : fallback;
+    }
+
+    public static int getRamGb(int fallback) {
+        if (!isSpoofEnabled(FIELD_RAM_GB)) {
+            return fallback;
+        }
+        int parsed = parseInt(getOptionalConfigValue(KEY_SPOOF_RAM_GB), fallback);
+        return parsed > 0 ? parsed : fallback;
     }
 
     public static boolean isConfigAvailable() {

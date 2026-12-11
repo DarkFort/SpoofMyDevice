@@ -109,6 +109,30 @@ public class RandomGenerator {
         return androidId.toString();
     }
 
+    public static String generateMacAddress() {
+        byte[] mac = new byte[6];
+        random.nextBytes(mac);
+        mac[0] = (byte) ((mac[0] & 0xFE) | 0x02);
+        StringBuilder sb = new StringBuilder(17);
+        for (int i = 0; i < mac.length; i++) {
+            if (i > 0) {
+                sb.append(':');
+            }
+            sb.append(String.format(Locale.US, "%02X", mac[i] & 0xFF));
+        }
+        return sb.toString();
+    }
+
+    public static String generateWifiSsid() {
+        String[] prefixes = {"HomeWiFi", "TP-Link", "ASUS", "Netgear", "Keenetic", "FiberNet"};
+        return prefixes[random.nextInt(prefixes.length)] + "_" + (1000 + random.nextInt(9000));
+    }
+
+    public static String generateBluetoothName() {
+        String[] names = {"Pixel Buds", "Galaxy Device", "Android Phone", "Device", "Phone"};
+        return names[random.nextInt(names.length)] + " " + (100 + random.nextInt(900));
+    }
+
     /**
      * Generate Build.FINGERPRINT in format:
      * brand/product/device:version/build_id/incremental:type/keys

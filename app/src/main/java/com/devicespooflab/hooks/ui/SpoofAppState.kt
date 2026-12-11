@@ -660,6 +660,11 @@ class ProfileEditorState {
             ConfigManager.FIELD_GSF_ID -> RandomGenerator.generateGSFId()
             ConfigManager.FIELD_MEDIA_DRM_ID -> RandomGenerator.generateMediaDrmId().toHex()
             ConfigManager.FIELD_APP_SET_ID -> RandomGenerator.generateGAID()
+            ConfigManager.FIELD_WIFI_MAC -> RandomGenerator.generateMacAddress()
+            ConfigManager.FIELD_WIFI_SSID -> RandomGenerator.generateWifiSsid()
+            ConfigManager.FIELD_WIFI_BSSID -> RandomGenerator.generateMacAddress()
+            ConfigManager.FIELD_BT_MAC -> RandomGenerator.generateMacAddress()
+            ConfigManager.FIELD_BT_NAME -> RandomGenerator.generateBluetoothName()
             else -> return
         }
     }
@@ -738,6 +743,15 @@ class ProfileEditorState {
             ConfigManager.FIELD_GSF_ID,
             ConfigManager.FIELD_MEDIA_DRM_ID,
             ConfigManager.FIELD_APP_SET_ID,
+            ConfigManager.FIELD_WIFI_MAC,
+            ConfigManager.FIELD_WIFI_SSID,
+            ConfigManager.FIELD_WIFI_BSSID,
+            ConfigManager.FIELD_BT_MAC,
+            ConfigManager.FIELD_BT_NAME,
+            ConfigManager.FIELD_GL_VENDOR,
+            ConfigManager.FIELD_GL_RENDERER,
+            ConfigManager.FIELD_CPU_CORES,
+            ConfigManager.FIELD_RAM_GB,
         )
         val allFields = profileFields + advancedFields
         val advancedPropertyKeys = mapOf(
@@ -750,6 +764,15 @@ class ProfileEditorState {
             ConfigManager.FIELD_GSF_ID to ConfigManager.KEY_SPOOF_GSF_ID,
             ConfigManager.FIELD_MEDIA_DRM_ID to ConfigManager.KEY_SPOOF_MEDIA_DRM_ID,
             ConfigManager.FIELD_APP_SET_ID to ConfigManager.KEY_SPOOF_APP_SET_ID,
+            ConfigManager.FIELD_WIFI_MAC to ConfigManager.KEY_SPOOF_WIFI_MAC,
+            ConfigManager.FIELD_WIFI_SSID to ConfigManager.KEY_SPOOF_WIFI_SSID,
+            ConfigManager.FIELD_WIFI_BSSID to ConfigManager.KEY_SPOOF_WIFI_BSSID,
+            ConfigManager.FIELD_BT_MAC to ConfigManager.KEY_SPOOF_BT_MAC,
+            ConfigManager.FIELD_BT_NAME to ConfigManager.KEY_SPOOF_BT_NAME,
+            ConfigManager.FIELD_GL_VENDOR to ConfigManager.KEY_SPOOF_GL_VENDOR,
+            ConfigManager.FIELD_GL_RENDERER to ConfigManager.KEY_SPOOF_GL_RENDERER,
+            ConfigManager.FIELD_CPU_CORES to ConfigManager.KEY_SPOOF_CPU_CORES,
+            ConfigManager.FIELD_RAM_GB to ConfigManager.KEY_SPOOF_RAM_GB,
         )
     }
 }

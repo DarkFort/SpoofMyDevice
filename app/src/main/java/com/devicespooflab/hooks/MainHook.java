@@ -9,6 +9,7 @@ import android.os.Build;
 
 import com.devicespooflab.hooks.hooks.AdvertisingIdHooks;
 import com.devicespooflab.hooks.hooks.AppSetIdHooks;
+import com.devicespooflab.hooks.hooks.BluetoothHooks;
 import com.devicespooflab.hooks.hooks.BuildHooks;
 import com.devicespooflab.hooks.hooks.DisplayHooks;
 import com.devicespooflab.hooks.hooks.EmulatorDetectionHooks;
@@ -17,12 +18,14 @@ import com.devicespooflab.hooks.hooks.HardwareHooks;
 import com.devicespooflab.hooks.hooks.JavaSystemPropertyHooks;
 import com.devicespooflab.hooks.hooks.LocaleHooks;
 import com.devicespooflab.hooks.hooks.MediaDrmHooks;
+import com.devicespooflab.hooks.hooks.OpenGlHooks;
 import com.devicespooflab.hooks.hooks.PackageManagerHooks;
 import com.devicespooflab.hooks.hooks.SettingsHooks;
 import com.devicespooflab.hooks.hooks.SystemPropertiesHooks;
 import com.devicespooflab.hooks.hooks.TelephonyHooks;
 import com.devicespooflab.hooks.hooks.VendorSystemPropertiesHooks;
 import com.devicespooflab.hooks.hooks.WebViewHooks;
+import com.devicespooflab.hooks.hooks.WifiHooks;
 import com.devicespooflab.hooks.utils.ConfigManager;
 
 import java.util.Set;
@@ -203,6 +206,27 @@ public class MainHook implements IXposedHookLoadPackage {
             XposedBridge.log(TAG + ": PackageManagerHooks loaded");
         } catch (Exception exception) {
             XposedBridge.log(TAG + ": PackageManagerHooks failed: " + exception.getMessage());
+        }
+
+        try {
+            WifiHooks.hook(lpparam);
+            XposedBridge.log(TAG + ": WifiHooks loaded");
+        } catch (Exception exception) {
+            XposedBridge.log(TAG + ": WifiHooks failed: " + exception.getMessage());
+        }
+
+        try {
+            BluetoothHooks.hook(lpparam);
+            XposedBridge.log(TAG + ": BluetoothHooks loaded");
+        } catch (Exception exception) {
+            XposedBridge.log(TAG + ": BluetoothHooks failed: " + exception.getMessage());
+        }
+
+        try {
+            OpenGlHooks.hook(lpparam);
+            XposedBridge.log(TAG + ": OpenGlHooks loaded");
+        } catch (Exception exception) {
+            XposedBridge.log(TAG + ": OpenGlHooks failed: " + exception.getMessage());
         }
 
         XposedBridge.log(TAG + ": All hooks initialized for " + lpparam.packageName);

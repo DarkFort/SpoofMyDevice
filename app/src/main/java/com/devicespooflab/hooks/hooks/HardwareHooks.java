@@ -28,10 +28,16 @@ public class HardwareHooks {
 
     private static final String TAG = "DeviceSpoofLab-Hardware";
 
-    // Pixel 7 Pro specs
-    private static final int PIXEL_7_PRO_CORES = 8;
-    private static final long PIXEL_7_PRO_RAM_BYTES = 12L * 1024 * 1024 * 1024; // 12GB
-    private static final long PIXEL_7_PRO_RAM_KB = 12L * 1024 * 1024; // 12GB in KB
+    private static final int DEFAULT_CORES = 8;
+    private static final int DEFAULT_RAM_GB = 12;
+
+    private static long getTargetRamBytes() {
+        return (long) ConfigManager.getRamGb(DEFAULT_RAM_GB) * 1024L * 1024L * 1024L;
+    }
+
+    private static long getTargetRamKb() {
+        return (long) ConfigManager.getRamGb(DEFAULT_RAM_GB) * 1024L * 1024L;
+    }
 
     public static void hook(XC_LoadPackage.LoadPackageParam lpparam) {
         try {
@@ -54,7 +60,7 @@ public class HardwareHooks {
                 new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) throws Throwable {
-                        param.setResult(PIXEL_7_PRO_CORES);
+                        param.setResult(ConfigManager.getCpuCores(DEFAULT_CORES));
                     }
                 });
         } catch (Exception e) {
@@ -82,13 +88,12 @@ public class HardwareHooks {
                     protected void afterHookedMethod(MethodHookParam param) throws Throwable {
                         ActivityManager.MemoryInfo memInfo = (ActivityManager.MemoryInfo) param.args[0];
                         if (memInfo != null) {
-                            // Spoof total RAM to 12GB
-                            memInfo.totalMem = PIXEL_7_PRO_RAM_BYTES;
-                            // Keep available/free memory proportional
                             long originalTotal = memInfo.totalMem;
+                            long targetTotal = getTargetRamBytes();
+                            memInfo.totalMem = targetTotal;
                             if (originalTotal > 0) {
                                 double usedRatio = 1.0 - ((double) memInfo.availMem / originalTotal);
-                                memInfo.availMem = (long) (PIXEL_7_PRO_RAM_BYTES * (1.0 - usedRatio));
+                                memInfo.availMem = (long) (targetTotal * (1.0 - usedRatio));
                             }
                         }
                     }
@@ -170,7 +175,7 @@ public class HardwareHooks {
                         if (line != null) {
                             // Spoof MemTotal in /proc/meminfo
                             if (line.startsWith("MemTotal:")) {
-                                param.setResult("MemTotal:       " + PIXEL_7_PRO_RAM_KB + " kB");
+                                param.setResult("MemTotal:       " + getTargetRamKb() + " kB");
                             }
                         }
                     }

@@ -133,6 +133,15 @@ private val advancedFields = listOf(
     EditorField(ConfigManager.FIELD_GSF_ID, R.string.settings_field_gsf_id),
     EditorField(ConfigManager.FIELD_MEDIA_DRM_ID, R.string.settings_field_media_drm_id),
     EditorField(ConfigManager.FIELD_APP_SET_ID, R.string.settings_field_app_set_id),
+    EditorField(ConfigManager.FIELD_WIFI_MAC, R.string.settings_field_wifi_mac),
+    EditorField(ConfigManager.FIELD_WIFI_SSID, R.string.settings_field_wifi_ssid),
+    EditorField(ConfigManager.FIELD_WIFI_BSSID, R.string.settings_field_wifi_bssid),
+    EditorField(ConfigManager.FIELD_BT_MAC, R.string.settings_field_bt_mac),
+    EditorField(ConfigManager.FIELD_BT_NAME, R.string.settings_field_bt_name),
+    EditorField(ConfigManager.FIELD_GL_VENDOR, R.string.settings_field_gl_vendor),
+    EditorField(ConfigManager.FIELD_GL_RENDERER, R.string.settings_field_gl_renderer),
+    EditorField(ConfigManager.FIELD_CPU_CORES, R.string.settings_field_cpu_cores, numeric = true),
+    EditorField(ConfigManager.FIELD_RAM_GB, R.string.settings_field_ram_gb, numeric = true),
 )
 
 @Composable
