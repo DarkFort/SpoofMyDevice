@@ -63,11 +63,8 @@ object RootProfileDataManager {
             val backupDir = "$containersRoot/$currentId"
             val targetDir = "$containersRoot/$targetId"
 
-            val uidGidResult = runSu("stat -c '%u:%g' '$liveDir' 2>/dev/null")
-            val uidGid = uidGidResult.output.trim()
-            if (uidGidResult.exitCode != 0 || !uidGid.matches(Regex("^\\d+:\\d+$"))) {
-                return SwitchResult(false, "Cannot read UID/GID of $liveDir: ${uidGidResult.output}")
-            }
+            val uidGid = resolveUidGid(context, packageName, liveDir)
+                ?: return SwitchResult(false, "Cannot resolve UID/GID for $packageName")
 
             val script = buildString {
                 append("set -e\n")
@@ -115,6 +112,20 @@ object RootProfileDataManager {
         }
         val dir = containerDir(context, packageName, profileId).absolutePath
         runSu("rm -rf '$dir'")
+    }
+
+    private fun resolveUidGid(context: Context, packageName: String, liveDir: String): String? {
+        val statResult = runSu("stat -c '%u:%g' '$liveDir' 2>/dev/null")
+        val statValue = statResult.output.trim()
+        if (statResult.exitCode == 0 && statValue.matches(Regex("^\\d+:\\d+$"))) {
+            return statValue
+        }
+        return try {
+            val uid = context.packageManager.getApplicationInfo(packageName, 0).uid
+            if (uid > 0) "$uid:$uid" else null
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun containerDir(context: Context, packageName: String, profileId: String): File {
