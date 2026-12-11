@@ -23,6 +23,12 @@
     <string name="app_profile_create_confirm">Создать</string>
     <string name="app_profile_assignment_title">Выбрать профиль</string>
     <string name="app_profile_assignment_count">Используется в %1$d прил.</string>
+    <string name="app_profile_launch">Запустить в профиле</string>
+    <string name="app_profile_active_container">Активный контейнер данных</string>
+    <string name="app_profile_has_saved_data">Есть сохранённые данные</string>
+    <string name="app_profile_fresh_container">Чистый профиль (без данных)</string>
+    <string name="app_profile_switching">Переключение данных профиля…</string>
+    <string name="app_profile_root_hint">Нажми ▶, чтобы переключить изолированные данные через root и запустить.</string>
     <string name="profile_management_list_title">Сохранённые профили</string>
     <string name="profile_details_title">Детали профиля</string>
     <string name="profile_create_title">Создать профиль</string>

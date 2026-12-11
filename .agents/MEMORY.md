@@ -14,6 +14,7 @@
 - **Bluetooth:** [BluetoothHooks.java](file:///C:/Users/admin/.gemini/antigravity/scratch/SpoofMyDevice/app/src/main/java/com/devicespooflab/hooks/hooks/BluetoothHooks.java) (`BluetoothAdapter.getAddress()`, `BluetoothAdapter.getName()`) + `SettingsHooks` (`bluetooth_address`, `bluetooth_name`, `device_name`).
 - **GPU / OpenGL:** [OpenGlHooks.java](file:///C:/Users/admin/.gemini/antigravity/scratch/SpoofMyDevice/app/src/main/java/com/devicespooflab/hooks/hooks/OpenGlHooks.java) (`GLES10`/`GLES20`/`GLES30.glGetString` для `GL_VENDOR`, `GL_RENDERER`).
 - **Настраиваемое железо в профиле:** CPU cores и RAM (GB) в `HardwareHooks.java` через `ConfigManager`.
+- **Root-изоляция данных профилей:** [RootProfileDataManager.kt](file:///C:/Users/admin/.gemini/antigravity/scratch/SpoofMyDevice/app/src/main/java/com/devicespooflab/hooks/data/RootProfileDataManager.kt) (атомарное переключение `/data/user/0/<pkg>` в контейнеры `files/containers/<pkg>/<profileId>` с сохранением UID/GID и SELinux `restorecon` + запуск из [AppProfileAssignmentScreen.kt](file:///C:/Users/admin/.gemini/antigravity/scratch/SpoofMyDevice/app/src/main/java/com/devicespooflab/hooks/ui/AppProfileAssignmentScreen.kt)).
 - **UI и локализация:** поля в `ProfileEditorState`/`DeviceSettingsScreen.kt`, генератор в `RandomGenerator.java`, русский перевод (`values-ru/strings.xml`).
 - **Сборка:** `.\gradlew.bat testDebugUnitTest assembleDebug` — успешно, APK в `app\build\outputs\apk\debug\app-debug.apk`.
 

@@ -23,6 +23,7 @@ import com.devicespooflab.hooks.data.AppProfileStore
 import com.devicespooflab.hooks.data.AppProfileSession
 import com.devicespooflab.hooks.data.AppSettingsStore
 import com.devicespooflab.hooks.data.ConfigFileManager
+import com.devicespooflab.hooks.data.RootProfileDataManager
 import com.devicespooflab.hooks.ui.AppProfileAssignmentScreen
 import com.devicespooflab.hooks.ui.AppProfileAssignmentLoadingScreen
 import com.devicespooflab.hooks.ui.SpoofMyDeviceTheme
@@ -46,13 +47,15 @@ class AppProfileAssignmentActivity : AppCompatActivity() {
 
         setContent {
             var screenState by remember { mutableStateOf<AssignmentScreenState?>(null) }
+            var switching by remember { mutableStateOf(false) }
+            var errorMessage by remember { mutableStateOf<String?>(null) }
             val scope = rememberCoroutineScope()
             val profileEditorLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.StartActivityForResult(),
             ) { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
-                    AppProfileSession.current()?.let { profiles ->
-                        screenState = screenState?.copy(profiles = profiles)
+                    scope.launch {
+                        screenState = loadAssignmentState(targetPackage)
                     }
                 }
             }
@@ -72,11 +75,35 @@ class AppProfileAssignmentActivity : AppCompatActivity() {
                         icon = state.icon,
                         profiles = state.profiles.profiles,
                         assignedProfileId = state.profiles.assignments[state.packageName],
+                        activeContainerId = state.activeContainerId,
+                        savedContainerIds = state.savedContainerIds,
+                        switching = switching,
+                        errorMessage = errorMessage,
+                        onConsumeError = { errorMessage = null },
                         onProfileSelected = { profileId ->
                             scope.launch {
                                 val profiles = saveAssignment(state.packageName, profileId)
                                 screenState = state.copy(profiles = profiles)
                                 setResult(Activity.RESULT_OK)
+                            }
+                        },
+                        onLaunchProfile = { profileId ->
+                            scope.launch {
+                                switching = true
+                                val profiles = saveAssignment(state.packageName, profileId)
+                                val result = withContext(Dispatchers.IO) {
+                                    RootProfileDataManager.switchAndLaunch(
+                                        this@AppProfileAssignmentActivity,
+                                        state.packageName,
+                                        profileId,
+                                    )
+                                }
+                                screenState = loadAssignmentState(state.packageName).copy(profiles = profiles)
+                                setResult(Activity.RESULT_OK)
+                                switching = false
+                                if (!result.success) {
+                                    errorMessage = result.errorMessage
+                                }
                             }
                         },
                         onCreateProfile = {
@@ -103,11 +130,28 @@ class AppProfileAssignmentActivity : AppCompatActivity() {
                 packageManager.getApplicationInfo(packageName, 0)
             }
             val store = AppProfileStore(ConfigFileManager())
+            val profilesState = AppProfileSession.getOrLoad(this@AppProfileAssignmentActivity, store)
+            val activeContainerId = RootProfileDataManager.getActiveContainerId(
+                this@AppProfileAssignmentActivity,
+                packageName,
+            )
+            val savedContainerIds = profilesState.profiles
+                .map { it.id }
+                .filter {
+                    RootProfileDataManager.hasSavedContainer(
+                        this@AppProfileAssignmentActivity,
+                        packageName,
+                        it,
+                    )
+                }
+                .toSet()
             AssignmentScreenState(
                 label = applicationInfo.loadLabel(packageManager).toString().ifBlank { packageName },
                 packageName = packageName,
                 icon = applicationInfo.loadIcon(packageManager).toBitmap(96, 96),
-                profiles = AppProfileSession.getOrLoad(this@AppProfileAssignmentActivity, store),
+                profiles = profilesState,
+                activeContainerId = activeContainerId,
+                savedContainerIds = savedContainerIds,
             )
         }
     }
@@ -138,6 +182,8 @@ class AppProfileAssignmentActivity : AppCompatActivity() {
         val packageName: String,
         val icon: Bitmap,
         val profiles: AppProfileStore.State,
+        val activeContainerId: String?,
+        val savedContainerIds: Set<String>,
     )
 
     companion object {

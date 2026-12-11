@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,15 +16,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AccountBox
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -31,9 +35,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,12 +86,27 @@ fun AppProfileAssignmentScreen(
     icon: Bitmap,
     profiles: List<AppProfileStore.Profile>,
     assignedProfileId: String?,
+    activeContainerId: String?,
+    savedContainerIds: Set<String>,
+    switching: Boolean,
+    errorMessage: String?,
+    onConsumeError: () -> Unit,
     onProfileSelected: (String?) -> Unit,
+    onLaunchProfile: (String?) -> Unit,
     onCreateProfile: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(errorMessage) {
+        if (!errorMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(errorMessage)
+            onConsumeError()
+        }
+    }
+
     AssignmentScaffold(
         title = stringResource(R.string.app_profile_assignment_title),
+        snackbarHostState = snackbarHostState,
         onBack = onBack,
     ) { contentPadding ->
         LazyColumn(
@@ -108,11 +131,28 @@ fun AppProfileAssignmentScreen(
                 ) {
                     Text(label)
                 }
+                if (switching) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(MdSpacing.xs))
+                    Text(
+                        text = stringResource(R.string.app_profile_switching),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(MdSpacing.sm))
+                } else {
+                    Text(
+                        text = stringResource(R.string.app_profile_root_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(MdSpacing.xs))
+                }
                 SectionTitle(stringResource(R.string.app_profile_select))
             }
             item {
                 SegmentedListItem(
-                    onClick = { onProfileSelected(null) },
+                    onClick = { if (!switching) onProfileSelected(null) },
                     shapes = connectedListItemShapes(0, profiles.size + 1),
                     modifier = Modifier.padding(bottom = ListItemDefaults.SegmentedGap),
                     leadingContent = {
@@ -122,10 +162,21 @@ fun AppProfileAssignmentScreen(
                         Text(stringResource(R.string.app_profile_none_summary))
                     },
                     trailingContent = {
-                        RadioButton(
-                            selected = assignedProfileId == null,
-                            onClick = null,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FilledTonalIconButton(
+                                onClick = { onLaunchProfile(null) },
+                                enabled = !switching,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = stringResource(R.string.app_profile_launch),
+                                )
+                            }
+                            RadioButton(
+                                selected = assignedProfileId == null,
+                                onClick = null,
+                            )
+                        }
                     },
                     colors = ListItemDefaults.segmentedColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -140,8 +191,15 @@ fun AppProfileAssignmentScreen(
                 items = profiles,
                 key = { _, profile -> profile.id },
             ) { index, profile ->
+                val isActiveContainer = profile.id == activeContainerId
+                val hasSavedData = profile.id in savedContainerIds
+                val statusText = when {
+                    isActiveContainer -> stringResource(R.string.app_profile_active_container)
+                    hasSavedData -> stringResource(R.string.app_profile_has_saved_data)
+                    else -> stringResource(R.string.app_profile_fresh_container)
+                }
                 SegmentedListItem(
-                    onClick = { onProfileSelected(profile.id) },
+                    onClick = { if (!switching) onProfileSelected(profile.id) },
                     shapes = connectedListItemShapes(index + 1, profiles.size + 1),
                     modifier = if (index < profiles.lastIndex) {
                         Modifier.padding(bottom = ListItemDefaults.SegmentedGap)
@@ -151,11 +209,32 @@ fun AppProfileAssignmentScreen(
                     leadingContent = {
                         Icon(Icons.Outlined.AccountBox, contentDescription = null)
                     },
-                    trailingContent = {
-                        RadioButton(
-                            selected = profile.id == assignedProfileId,
-                            onClick = null,
+                    supportingContent = {
+                        Text(
+                            text = statusText,
+                            color = if (isActiveContainer) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                         )
+                    },
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FilledTonalIconButton(
+                                onClick = { onLaunchProfile(profile.id) },
+                                enabled = !switching,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = stringResource(R.string.app_profile_launch),
+                                )
+                            }
+                            RadioButton(
+                                selected = profile.id == assignedProfileId,
+                                onClick = null,
+                            )
+                        }
                     },
                     colors = ListItemDefaults.segmentedColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -186,6 +265,7 @@ fun AppProfileAssignmentScreen(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun AssignmentScaffold(
     title: String,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBack: () -> Unit,
     content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
 ) {
@@ -206,6 +286,7 @@ private fun AssignmentScaffold(
                 scrollBehavior = scrollBehavior,
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.surface,
         content = content,
     )

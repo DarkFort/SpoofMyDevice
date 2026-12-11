@@ -24,6 +24,12 @@
     <string name="app_profile_create_confirm">Create</string>
     <string name="app_profile_assignment_title">Select profile</string>
     <string name="app_profile_assignment_count">Used by %1$d apps</string>
+    <string name="app_profile_launch">Launch in profile</string>
+    <string name="app_profile_active_container">Active data container</string>
+    <string name="app_profile_has_saved_data">Saved app data</string>
+    <string name="app_profile_fresh_container">Fresh data (empty)</string>
+    <string name="app_profile_switching">Switching profile data…</string>
+    <string name="app_profile_root_hint">Tap ▶ to switch isolated app data via root and launch.</string>
     <string name="profile_management_list_title">Saved profiles</string>
     <string name="profile_details_title">Profile details</string>
     <string name="profile_create_title">Create profile</string>
