@@ -1,8 +1,17 @@
-# SpoofMyDevice
+# SpoofMyDevice (Per-App Isolated Profiles Fork)
 
-SpoofMyDevice 2.0 is an Xposed module and companion app for building, saving, and applying spoofed Android device profiles to selected apps.
+Extended fork of [BuSung-dev/SpoofMyDevice](https://github.com/BuSung-dev/SpoofMyDevice) — an LSPosed module and companion app for spoofing Android device profiles with **root-based isolated per-app data containers** and extended hardware/network hooks.
 
 The companion UI is written entirely in Jetpack Compose and uses Material 3 Expressive components, a Tonal Spot palette, and the 2025 Material color specification.
+
+## Added in This Fork
+
+- **Root-Based Isolated App Data Containers:** Switch between multiple independent accounts/profiles for the same app (`/data/user/0/<package>` swapped atomically via `su` with UID/GID & SELinux `restorecon` preservation) and launch directly with **▶** from the **Apps** tab
+- **Wi-Fi & Network Hooks:** Spoof Wi-Fi MAC, SSID, BSSID, and `NetworkInterface.getHardwareAddress()`
+- **Bluetooth Hooks:** Spoof Bluetooth MAC address and device name (`BluetoothAdapter` & `Settings`)
+- **GPU / OpenGL Hooks:** Spoof `GL_VENDOR` and `GL_RENDERER` (`GLES10`/`GLES20`/`GLES30`)
+- **Configurable Hardware:** Per-profile CPU core count and RAM (GB) in `HardwareHooks`
+- **Russian Localization:** Full Russian UI translation (`values-ru`) alongside English, Korean, Japanese, and Simplified Chinese
 
 ## Features
 
